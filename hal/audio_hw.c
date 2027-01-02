@@ -2837,6 +2837,11 @@ int select_devices(struct audio_device *adev, audio_usecase_t uc_id)
                         reassign_device_list(&out_devices, AUDIO_DEVICE_OUT_TELEPHONY_TX, "");
                     } else if (voip_usecase) {
                         assign_devices(&out_devices, &voip_usecase->stream.out->device_list);
+                    } else if (is_sco_in_device_type(&voip_in->device_list)) {
+                        /* the call may play on an output other than the primary
+                           one, keep the headset mic the policy asked for */
+                        reassign_device_list(&out_devices,
+                                             AUDIO_DEVICE_OUT_BLUETOOTH_SCO_HEADSET, "");
                     } else if (adev->primary_output &&
                                   !adev->primary_output->standby) {
                         assign_devices(&out_devices, &adev->primary_output->device_list);
