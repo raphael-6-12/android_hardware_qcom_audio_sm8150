@@ -4203,8 +4203,13 @@ int start_output_stream(struct stream_out *out)
             ATRACE_BEGIN("pcm_start");
             ret = pcm_start(out->pcm);
             ATRACE_END();
-            if (ret < 0)
+            if (ret < 0) {
+                ALOGE("%s: RT pcm_start failed ret %d, %s", __func__, ret,
+                      pcm_get_error(out->pcm));
+                pcm_close(out->pcm);
+                out->pcm = NULL;
                 goto error_open;
+            }
         }
     }
     audio_streaming_hint_end();
